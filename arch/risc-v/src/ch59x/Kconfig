@@ -1,0 +1,72 @@
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+comment "CH59x Configuration Options"
+
+menu "CH59x Peripheral Support"
+
+config CH59X_UART1
+	bool "UART1"
+	default y
+	select UART1_SERIALDRIVER
+	---help---
+		UART1 on its default pins, RXD1 = PA8 and TXD1 = PA9.  8N1 only.
+
+config CH59X_ADC
+	bool "ADC"
+	default n
+	---help---
+		12-bit ADC, polled, at 0 dB gain (2.1 V full scale).  Kernel
+		code samples with ch59x_adc_sample_single().
+
+config CH59X_BLE
+	bool "BLE controller (experimental)"
+	default n
+	depends on WIRELESS_BLUETOOTH
+	select ARCH_RAMFUNCS
+	---help---
+		A minimal controller for the NuttX Bluetooth host: legacy
+		advertising and one peripheral connection (1M PHY, no
+		encryption).  The radio registers are undocumented; the driver
+		follows WCH's libCH59xBLE.a.
+
+		Connection events are timed by sleeping until shortly before
+		them, so keep CONFIG_USEC_PER_TICK small (or use
+		CONFIG_SCHED_TICKLESS).
+
+if CH59X_BLE
+
+config CH59X_BLE_STACKSIZE
+	int "Link layer thread stack size"
+	default 768
+
+config CH59X_BLE_ACL_NPKTS
+	int "Number of controller ACL TX buffers"
+	default 6
+	range 2 16
+	---help---
+		Number of 27-byte ACL PDU buffers held in the controller TX queue.
+		Allows queuing multiple packets for MD chaining within a single
+		connection event.
+
+config CH59X_BLE_MAX_PKTS_PER_EVENT
+	int "Maximum TX packets per connection event (MD chaining)"
+	default 6
+	range 1 12
+	---help---
+		Maximum number of consecutive packets sent in one connection event
+		using the BLE Link Layer MD (More Data) bit.
+
+config CH59X_BLE_RECAL_PERIOD_S
+	int "Periodic RF recalibration interval (seconds, 0 to disable)"
+	default 120
+	range 0 3600
+	---help---
+		Periodically recalibrate the RF VCO/RX filter while the radio is
+		idle, matching WCH's BLE_RegInit() requirement.
+
+endif # CH59X_BLE
+
+endmenu # CH59x Peripheral Support
