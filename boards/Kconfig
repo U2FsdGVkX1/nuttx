@@ -900,6 +900,13 @@ config ARCH_BOARD_HIFIVE1_REVB
 		This is the board configuration for the port of NuttX to the SiFive HiFive1
 		Rev B board.  This board features the RISC-V FE310-G002
 
+config ARCH_BOARD_VSAI_FACEMASK
+	bool "VSAI facemask"
+	depends on ARCH_CHIP_CH59X
+	---help---
+		VSAI facemask board: WCH CH592F, mask LEDs driven by an SM16824E
+		and a 3x3 photodiode matrix read through analog multiplexers.
+
 config ARCH_BOARD_HYMINI_STM32V
 	bool "HY-Mini STM32v board"
 	depends on ARCH_CHIP_STM32F103VC
@@ -3944,6 +3951,7 @@ config ARCH_BOARD
 	default "gd32f470ik-eval"              if ARCH_BOARD_GD32F470IK_EVAL
 	default "gd32vw553k-start"             if ARCH_BOARD_GD32VW553K_START
 	default "hifive1-revb"                 if ARCH_BOARD_HIFIVE1_REVB
+	default "vsai-facemask"                if ARCH_BOARD_VSAI_FACEMASK
 	default "hymini-stm32v"                if ARCH_BOARD_HYMINI_STM32V
 	default "imxrt1020-evk"                if ARCH_BOARD_IMXRT1020_EVK
 	default "imxrt1050-evk"                if ARCH_BOARD_IMXRT1050_EVK
@@ -5207,6 +5215,9 @@ source "boards/risc-v/litex/arty_a7/Kconfig"
 endif
 if ARCH_BOARD_HIFIVE_REVB
 source "boards/risc-v/fe310/hifive1-revb/Kconfig"
+endif
+if ARCH_BOARD_VSAI_FACEMASK
+source "boards/risc-v/ch59x/vsai-facemask/Kconfig"
 endif
 if ARCH_BOARD_MAIX_BIT
 source "boards/risc-v/k210/maix-bit/Kconfig"

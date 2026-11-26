@@ -1,0 +1,67 @@
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_VSAI_FACEMASK
+
+comment "VSAI facemask Configuration"
+
+config VSAI_FACEMASK_LED_GAIN
+	hex "SM16824E 16-bit current gain word (R4|G4|B4|W4)"
+	default 0xffff
+	range 0x0000 0xffff
+	depends on WS2812
+	---help---
+		Default 16-bit current gain sent at the tail of each SM16824E frame:
+		bits 15..12 = OUTR (yellow), 11..8 = OUTG (violet), 7..4 = OUTB
+		(red), 3..0 = OUTW (IR).  Each 4-bit field selects gain level 1..16.
+		The number of cascaded chips is configured by CONFIG_WS2812_LED_COUNT.
+
+config VSAI_FACEMASK_PDMATRIX
+	bool "Kernel photodiode matrix scanner (/dev/pdmatrix0)"
+	default y
+	depends on CH59X_ADC
+	---help---
+		Register /dev/pdmatrix0, a hardware-timer (TMR0) driven asynchronous
+		scanner for the dual-74HC4067 photodiode matrix.
+
+if VSAI_FACEMASK_PDMATRIX
+
+config VSAI_FACEMASK_PD_ROWS
+	int "Photodiode matrix rows"
+	default 3
+	range 1 16
+	---help---
+		Number of photodiode rows (3 on the 3x3 test board, 10 on the
+		10x10 100-LED photonic mask).
+
+config VSAI_FACEMASK_PD_COLS
+	int "Photodiode matrix columns"
+	default 3
+	range 1 16
+	---help---
+		Number of photodiode columns (3 on the 3x3 test board, 10 on the
+		10x10 100-LED photonic mask).
+
+config VSAI_FACEMASK_PD_RATE_HZ
+	int "Photodiode matrix frame rate (Hz)"
+	default 100
+	range 1 200
+
+config VSAI_FACEMASK_PD_SETTLE_US
+	int "TIA settling time before ADC sampling (us)"
+	default 80
+	range 5 500
+	---help---
+		Delay after switching the 74HC4067 mux before triggering the ADC
+		conversion (80 us fits 10x10 at 100 Hz).
+
+config VSAI_FACEMASK_PD_AVG
+	int "ADC samples averaged per photodiode"
+	default 1
+	range 1 16
+
+endif # VSAI_FACEMASK_PDMATRIX
+
+endif # ARCH_BOARD_VSAI_FACEMASK
