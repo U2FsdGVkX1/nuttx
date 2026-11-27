@@ -844,10 +844,27 @@ static void acl_to_host(const uint8_t *pdu)
   uint8_t buf[sizeof(struct bt_hci_acl_hdr_s) + ACL_MTU];
   struct bt_hci_acl_hdr_s *hdr = (struct bt_hci_acl_hdr_s *)buf;
   uint16_t pb = (pdu[0] & 3) == 2 ? BT_HCI_ACL_NEW : BT_HCI_ACL_CONTINUATION;
+  uint8_t *l2cap = (uint8_t *)(hdr + 1);
 
   hdr->handle = CONN_HANDLE | pb << 12;
   hdr->len    = MIN(pdu[1], ACL_MTU);
   memcpy(hdr + 1, &pdu[2], hdr->len);
+
+  /* Windows centrals ask for an ATT MTU of 525 or 527.  The NuttX host
+   * answers anything above 517 with Invalid PDU instead of its own MTU,
+   * and Web Bluetooth then hangs in service discovery, so cap the request
+   * at 517 on its way in.
+   */
+
+  if (pb == BT_HCI_ACL_NEW && hdr->len >= 7 &&
+      l2cap[2] == 0x04 && l2cap[3] == 0 &&  /* ATT channel */
+      l2cap[4] == 0x02 &&                   /* ATT_EXCHANGE_MTU_REQ */
+      (l2cap[5] | l2cap[6] << 8) > 517)
+    {
+      l2cap[5] = 517 & 0xff;
+      l2cap[6] = 517 >> 8;
+    }
+
   g_ble_dev.receive(&g_ble_dev, BT_ACL_IN, buf, sizeof(*hdr) + hdr->len);
 }
 
